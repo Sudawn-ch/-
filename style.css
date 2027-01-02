@@ -115,6 +115,7 @@ input::after {
 }
 input:checked { background: #2463eb; }
 input:checked::after { transform: translateX(17px); }
+input:disabled { opacity: .55; cursor: not-allowed; }
 .actions { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr; gap: 10px; margin: 18px 0 12px; }
 :is([data-icon=open], [data-icon=close]):enabled { background: #2463eb; border-color: #2463eb; color: white; }
 :is([data-icon=open], [data-icon=close]):enabled:hover { background: #144cc7; }

@@ -44,6 +44,7 @@ class Gate {
   }
 
   setOccupied(value) {
+    if (this.state === State.FAULT) return;
     this.occupied = value;
     if (!value) this.protectedOpen = false;
     if (value && this.state === State.CLOSING) {
@@ -52,6 +53,10 @@ class Gate {
     } else {
       this.onChange();
     }
+  }
+
+  finishOpening() {
+    if (this.state === State.OPENING) this.#transition(State.OPEN);
   }
 
   fault() {

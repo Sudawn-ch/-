@@ -75,6 +75,7 @@ function createLane(type, title, x, direction) {
     open.disabled = !gate.canOpen;
     close.disabled = !gate.canClose;
     fault.disabled = !gate.canFault;
+    sensor.disabled = state === State.FAULT;
     reset.disabled = gate.evacuating || state === State.UNKNOWN;
     pass.disabled = state !== State.OPEN;
 
@@ -92,7 +93,19 @@ function createLane(type, title, x, direction) {
   fault.onclick = () => gate.fault();
   reset.onclick = () => gate.reset();
   pass.onclick = () => gate.pass();
-  sensor.onchange = () => gate.setOccupied(sensor.checked);
+  sensor.onchange = () => {
+    const reversing = sensor.checked && gate.state === State.CLOSING;
+    gate.setOccupied(sensor.checked);
+    if (!reversing) return;
+
+    // CSS 会缩短反向过渡，按门翼实际到位时间结束防夹动作。
+    const [motion] = lane.querySelector('.wing').getAnimations();
+    if (motion) {
+      motion.addEventListener('finish', () => gate.finishOpening(), { once: true });
+    } else {
+      gate.finishOpening();
+    }
+  };
   render();
   return gate;
 }

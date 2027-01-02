@@ -45,10 +45,30 @@ test('防夹中断关门，有人期间保持全开，离开后允许关门', t 
   assert.equal(gate.state, State.CLOSED);
 });
 
-test('故障取消动作并锁定开关门', t => {
+test('防夹反转提前到位时立即允许通行，并取消原定时器', t => {
+  const gate = setup(t);
+  gate.open();
+  t.mock.timers.tick(1000);
+  gate.close();
+  t.mock.timers.tick(400);
+  gate.setOccupied(true);
+  t.mock.timers.tick(350);
+  gate.finishOpening();
+  gate.pass();
+  assert.equal(gate.count, 1);
+  gate.setOccupied(false);
+  gate.close();
+  t.mock.timers.tick(650);
+  assert.equal(gate.state, State.CLOSING);
+});
+
+test('故障取消动作并锁定开关门与占用开关', t => {
   const gate = setup(t);
   gate.open();
   gate.fault();
+  gate.setOccupied(true);
+  gate.finishOpening();
+  assert.equal(gate.occupied, false);
   gate.open();
   gate.close();
   t.mock.timers.tick(2000);
